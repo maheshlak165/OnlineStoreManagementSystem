@@ -7,7 +7,8 @@ from app.repositories import category_repository
 def create_category(database_connection, category_request):
     try:
         return category_repository.create_category(database_connection, category_request)
-    except errors.UniqueViolation:     # එකම නම දෙපාරක්
+    ###
+    except errors.UniqueViolation:
         raise HTTPException(status_code=409, detail="Category name already exists")
 
 
@@ -38,7 +39,8 @@ def update_category(database_connection, category_id, category_request):
 def delete_category(database_connection, category_id):
     try:
         is_deleted = category_repository.delete_category(database_connection, category_id)
-    except errors.ForeignKeyViolation:     # category එකේ products තියෙනවා
+    ###
+    except errors.ForeignKeyViolation:
         raise HTTPException(status_code=409, detail="Category has products and cannot be deleted")
 
     if not is_deleted:

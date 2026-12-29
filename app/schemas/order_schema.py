@@ -12,7 +12,7 @@ class OrderItemRequest(BaseModel):
 
 class OrderRequest(BaseModel):
     customer_id: int = Field(gt=0)
-    items: list[OrderItemRequest] = Field(min_length=1)   # අඩුම තරමේ එකක්
+    items: list[OrderItemRequest] = Field(min_length=1)
 
 
 class OrderStatusRequest(BaseModel):

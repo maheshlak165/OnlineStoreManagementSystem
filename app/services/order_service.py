@@ -14,17 +14,17 @@ def add_items_to_order(database_connection, order):
 def create_order(database_connection, order_request):
     customer_service.get_customer_by_id(database_connection, order_request.customer_id)
 
-    # එකම product එක දෙපාරක් එව්වොත් quantity එකතු කරනවා
+    ###
     quantities = {}
     for item in order_request.items:
         quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
 
-    # error එකක් ආවොත් මේ block එකේ ඔක්කොම rollback වෙනවා
+    ###
     with database_connection.transaction():
         total_amount = 0
         order_lines = []
 
-        # 1. product සහ stock check කරනවා
+        # check product and stock
         for product_id, quantity in sorted(quantities.items()):
             product = order_repository.get_product_for_update(database_connection, product_id)
             if product is None:
@@ -39,12 +39,12 @@ def create_order(database_connection, order_request):
             total_amount += subtotal
             order_lines.append((product_id, quantity, product["price"], subtotal))
 
-        # 2. order එක save කරනවා
+        # save order
         order = order_repository.create_order(
             database_connection, order_request.customer_id, total_amount
         )
 
-        # 3. items save කරලා stock අඩු කරනවා
+        # save item and change stock value
         for product_id, quantity, unit_price, subtotal in order_lines:
             order_repository.create_order_item(
                 database_connection, order.order_id, product_id, quantity, unit_price, subtotal
@@ -80,7 +80,7 @@ def update_order_status(database_connection, order_id, new_status):
         order = order_repository.get_order_for_update(database_connection, order_id)
         if order is None:
             raise HTTPException(status_code=404, detail="Order not found")
-        # status එක ඉදිරියට විතරයි යන්න පුළුවන්
+        ####
         if order.status == "Cancelled" or STATUS_ORDER.index(new_status) <= STATUS_ORDER.index(order.status):
             raise HTTPException(
                 status_code=409,
@@ -102,7 +102,7 @@ def cancel_order(database_connection, order_id):
                 detail=f"An order with status {order.status} cannot be cancelled",
             )
 
-        # stock එක ආපහු එකතු කරනවා
+        # re-stock again after canceled
         for item in order_repository.get_order_items(database_connection, order_id):
             order_repository.change_product_stock(database_connection, item.product_id, item.quantity)
 

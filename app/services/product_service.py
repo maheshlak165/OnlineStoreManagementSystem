@@ -6,7 +6,6 @@ from app.services import category_service
 
 
 def create_product(database_connection, product_request):
-    # category එක නැත්නම් 404
     category_service.get_category_by_id(database_connection, product_request.category_id)
     return product_repository.create_product(database_connection, product_request)
 
@@ -38,7 +37,7 @@ def update_product(database_connection, product_id, product_request):
 def delete_product(database_connection, product_id):
     try:
         is_deleted = product_repository.delete_product(database_connection, product_id)
-    except errors.ForeignKeyViolation:     # order එකක තියෙන product
+    except errors.ForeignKeyViolation:
         raise HTTPException(status_code=409, detail="Product is used in orders and cannot be deleted")
 
     if not is_deleted:

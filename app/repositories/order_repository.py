@@ -4,7 +4,7 @@ from app.models.order import Order, OrderItem
 
 
 def get_product_for_update(database_connection, product_id):
-    # FOR UPDATE: transaction එක ඉවර වෙනකම් මේ product row එක lock වෙනවා
+    ###
     return database_connection.execute(
         "SELECT * FROM products WHERE product_id = %s FOR UPDATE",
         (product_id,),
